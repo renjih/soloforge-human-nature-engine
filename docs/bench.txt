@@ -1,0 +1,7 @@
+101 runs, 300 bidders + 1 judge, journal_bytes=38260, checksum=45652
+deliver_1200 median_us=289.492 p95_us=2873.56
+choose_300 median_us=41.411 p95_us=81.885
+allocate_1_of_300 median_us=30.969 p95_us=59.136
+lookup_300 median_us=26.176 p95_us=51.911
+save median_us=335.537 p95_us=3779.11
+load_replay median_us=4116.55 p95_us=7767.91

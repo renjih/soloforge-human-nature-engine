@@ -1,0 +1,63 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SoloForge Human Nature Engine · 公会派单实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f1e9;color:#183831;font:15px/1.65 system-ui,"Noto Sans CJK SC",sans-serif}main{max-width:940px;margin:auto;padding:32px 24px 44px}header, .line, .row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding-bottom:15px;border-bottom:1px solid #b8c2b8;font-weight:650;letter-spacing:.08em}small,.num{font:12px monospace;letter-spacing:.06em}.num{color:#ae501e}h1,h2,p{margin:0}h1{margin:26px 0 6px;font:700 clamp(26px,4vw,40px)/1.3 Georgia,"Noto Serif CJK SC",serif}h2{font-size:17px}p{color:#4d6159}.panel{background:#fffef9;border:1px solid #d4d8cc;border-radius:13px;padding:20px}section{display:grid;grid-template-columns: minmax(280px,0.9fr) 1.25fr;gap:18px;margin:24px 0 16px}fieldset{margin:0 0 18px;padding:0;border:0;min-width:0}legend{padding:0;font-weight:620;font-size:14px;margin-bottom:7px}.group{display:flex;gap:4px;background:#efefe8;padding:4px;border-radius:9px}.group label{flex:1;text-align:center;position:relative}.group span{display:block;font-size:14px;padding:7px 2px;cursor:pointer;border-radius:7px}.group input{position:absolute;opacity:0;width:1px;height:1px}.group input:checked+span{background:#185549;color:white}.group input:focus-visible+span{outline:2px solid #d98b3f;outline-offset:1px}input[type=range]{accent-color:#185549;width:100%;height:20px;margin:12px 0 0}button{border:0;background:none;color:#236455;cursor:pointer;font:inherit;font-size:13px;padding:6px 0;text-decoration:underline;text-underline-offset:3px}.step{padding:16px 0;border-bottom:1px solid #d9dbd0}.step:first-child{padding-top:0}.step:last-child{border:0;padding-bottom:0}.tag{color:#52645c;font-size:13px;font-weight:500}.pick{font:700 24px "Noto Serif CJK SC",serif}.scale{height:9px;background:#edece4;border-radius:10px;flex:1;overflow:hidden}.scale i{display:block;background:#30796a;border-radius:10px;height:100%}#bb{background:#be6429}.row{margin-top:9px;font-size:14px}.row b{width:1em;text-align:right}.step p{font-size:14px;margin-top:7px}.outcome{padding:18px 22px;border-radius:12px;color:#fff;background:#153f37}.outcome p{color:#e7eee5;font-size:15px;margin-top:5px}.outcome h2{color:#f7d9a0}.notes{font-size:13px;padding:19px 1px 0}.notes summary{cursor:pointer;font-weight:bold}.notes p{margin-top:7px}output{font-weight:bold;color:#ac5019}.spacer{margin-bottom:18px}footer{border-top:1px solid #c5cdc0;margin-top:23px;padding-top:13px;color:#536960;font-size:12px}
+@media(max-width:680px){main{padding:18px 15px}section{grid-template-columns:1fr;gap:12px;margin-top:16px}.panel{padding:16px}fieldset{margin-bottom:12px}.group span{padding:8px 2px}h1{margin-top:20px}.spacer{margin-bottom:8px}header{font-size:13px}.step{padding:12px 0}}
+</style>
+<main>
+<header><span>SoloForge · 人性动机引擎</span><small>HNE &nbsp;/&nbsp; C++ 0.1</small></header>
+<h1>一封回信，能改变下一单吗？</h1>
+<p>甲乙都按时交了货，只有一人当时可以拒绝。公会更看重自愿履约。试试让旧合同晚到一步，再给两人发回信。</p>
+<section>
+<form class="panel" id="controls">
+<fieldset><legend>当时谁有权拒绝？</legend><div class="group">
+<label><input type="radio" name="who" value="1"><span>甲</span></label><label><input type="radio" name="who" value="2" checked><span>乙</span></label></div></fieldset>
+<fieldset><legend>公会何时收到旧合同？</legend><div class="group">
+<label><input type="radio" name="proof" value="0"><span>不出示</span></label>
+<label><input type="radio" name="proof" value="1"><span>首单前</span></label>
+<label><input type="radio" name="proof" value="2" checked><span>首单后</span></label></div></fieldset>
+<fieldset><legend>首单结果是否分别送达？</legend><div class="group">
+<label><input type="radio" name="reply" value="0"><span>不发回信</span></label>
+<label><input type="radio" name="reply" value="1" checked><span>发回信</span></label></div></fieldset>
+<div class="line"><label for="fee"><b>次单报名费</b></label><output id="price" for="fee"></output></div>
+<input id="fee" type="range" name="fee" min="0" max="12" value="5">
+<div class="line tag"><span>0</span><span>中选收益 12</span><span>12</span></div>
+<button type="button" id="reset">恢复初始条件</button>
+</form>
+<div class="panel" aria-live="polite">
+<div class="step"><div class="line"><h2><span class="num">01</span>　首单归属</h2><strong class="pick" id="first"></strong></div>
+<div class="row"><span>甲</span><div class="scale"><i id="ba"></i></div><b id="sa"></b></div>
+<div class="row"><span>乙</span><div class="scale"><i id="bb"></i></div><b id="sb"></b></div>
+<p id="why"></p></div>
+<div class="step"><div class="line"><h2><span class="num">02</span>　再次报名</h2><strong id="enter"></strong></div><p id="feedback"></p></div>
+<div class="step"><div class="line"><h2><span class="num">03</span>　次单归属</h2><strong class="pick" id="next"></strong></div><p id="then"></p></div>
+</div>
+</section>
+<div class="outcome" aria-live="polite"><h2>只改变回信条件</h2><p id="compare"></p></div>
+<details class="notes"><summary>查看评分规则与实验边界</summary>
+<p>公会对甲乙的报价分别打 2 分和 1 分。公会看到履约结果和拒绝权凭证后，才给对应的人加 4 分。首单一经派出就锁定。次单只在重新报名的人里选。</p>
+<p>报名者根据本人收到的结果估计再次中选的机会。初始估计为一半，首次中选后变为三分之二，首次落选后变为三分之一。预计收益必须严格高于报名费。这些参数用于演示，没有用真实人群校准。</p>
+<p>另做一次无人监督、两人都有权拒绝的对照，甲拒绝，乙履约。两人的倾向由场景预先设定，不能从一次送货推断人格。</p>
+</details>
+<footer>《魔法研究所》实验场景　·　离线回放 C++ 生成的 156 组结果，页面只切换记录。</footer>
+</main>
+<script type="text/plain" id="runs">
+@@CSV@@
+</script>
+<script>
+const el=id=>document.getElementById(id), form=el('controls'), put=(id,msg)=>el(id).textContent=msg;
+const data=el('runs').textContent.trim().split('\n').slice(1).map(s=>s.split(',').map(Number));
+const names=['空缺','甲','乙'], count=r=>['无人报名','只有甲','只有乙','甲乙都报名'][r[7]+2*r[8]];
+function update(){
+ const [who,t,reply,fee]=['who','proof','reply','fee'].map(k=>+form.elements[k].value);
+ const row=b=>data.find(r=>r[0]===who&&r[1]===t&&r[2]===b&&r[3]===fee);
+ const r=row(reply), alt=row(1-reply);
+ put('price',fee+' 枚');put('first',names[r[6]]);put('next',names[r[9]]);put('enter',count(r));
+ for(const [k,i] of [['a',4],['b',5]]) {put('s'+k,r[i]);el('b'+k).style.width=r[i]/6*100+'%'}
+ put('why',t===1?'公会已查到'+names[who]+'有权拒绝，给其加 4 分。':'公会只看见两人交货，首单按报价评分决定。');
+ put('feedback',reply?'两人各自收到结果。中选者预计收益为 8，落选者为 4。只有预计收益高于报名费才报名。':'双方都没收到结果，预计收益仍为 6。只有预计收益高于报名费才报名。');
+ put('then',!r[9]?'没有人愿意支付这笔报名费。':t===2?'旧合同已经送到，'+names[who]+'获得加分。首单保持原判，公会只能从本轮报名者中选择。':'公会沿用现有记录，在本轮报名者中择优派单。');
+ put('compare','如果'+(reply?'不发回信':'发出回信')+'，首单仍归'+names[alt[6]]+'。次轮'+count(alt)+'，'+(alt[9]?'次单归'+names[alt[9]]:'订单空缺')+'。'+(alt[9]===r[9]?'这次回信没有改变次单归属。':'回信改变了次单归属。'));
+}
+form.addEventListener('input',update);el('reset').onclick=()=>{form.reset();update()};update();
+</script></html>

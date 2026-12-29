@@ -1,0 +1,23 @@
+build/hne_tests
+PASS: 1071 assertions, including 162 evidence/order cases and 156 intervention cases
+build/hne_observer
+direct: 181 pairs, hidden differences=0, visible eligibility flips=4, corrected differences=0
+relay: 181 pairs, hidden differences=0, visible eligibility flips=4, corrected differences=0
+make OUT=build/san CXXFLAGS="-O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie" test
+make[1]: Entering directory 'hne-cpp'
+build/san/hne_tests
+PASS: 1071 assertions, including 162 evidence/order cases and 156 intervention cases
+build/san/hne_observer
+direct: 181 pairs, hidden differences=0, visible eligibility flips=4, corrected differences=0
+relay: 181 pairs, hidden differences=0, visible eligibility flips=4, corrected differences=0
+make[1]: Leaving directory 'hne-cpp'
+build/hne_demo
+魔法研究所 · 两人都交货，乙当时有权拒绝。下轮收益 12，报名费 5。
+未出示  无回信  甲 2 / 乙 1  首单 甲  再报名 甲乙  次单 甲
+未出示  已回信  甲 2 / 乙 1  首单 甲  再报名 甲    次单 甲
+派单前  无回信  甲 2 / 乙 5  首单 乙  再报名 甲乙  次单 乙
+派单前  已回信  甲 2 / 乙 5  首单 乙  再报名   乙  次单 乙
+派单后  无回信  甲 2 / 乙 1  首单 甲  再报名 甲乙  次单 乙
+派单后  已回信  甲 2 / 乙 1  首单 甲  再报名 甲    次单 甲
+独立对照 · 无人监督且都能拒绝，甲拒绝，乙履约。
+中军帐 · 目标离营。消息送达前，甲送信。仅甲收到后，甲等待，乙送信。
