@@ -28,14 +28,19 @@ const Award& Engine::award(Id ticket) const { return awards_.at(ticket); }
 
 void Engine::publish(Evidence e) {
     auto k = e.key;
-    require(k.episode && people_.contains(k.subject) && k.topic <= Topic::reward, "fact key");
+    require(k.episode && people_.contains(k.subject) && k.topic <= Topic::reward_rate, "fact key");
+    if (k.topic == Topic::reward_rate) {
+        require(e.yes && e.rate.den && e.rate.den<=1000 && e.rate.num<=e.rate.den, "reward rate");
+    } else require(e.rate==Rate{}, "unexpected rate");
     require(!e.source || people_.contains(e.source), "source");
     require(!e.until || e.until > now_, "expired fact");
     auto it = ledger_.find(k);
     if (it != ledger_.end() && e == it->second) return;
     require(e.revision && (it == ledger_.end() || e.revision > it->second.revision), "revision");
     ledger_[k] = e;
-    journal_.push_back({2,k.episode,k.subject,Score(k.topic),e.yes,e.revision,e.until,e.source});
+    if (k.topic==Topic::reward_rate)
+        journal_.push_back({7,k.episode,k.subject,e.revision,e.until,e.source,e.rate.num,e.rate.den});
+    else journal_.push_back({2,k.episode,k.subject,Score(k.topic),e.yes,e.revision,e.until,e.source});
 }
 void Engine::schedule(const Evidence& e, Id from, Id to, Tick at) {
     require(at >= now_ && people_.contains(to), "delivery");
@@ -115,9 +120,16 @@ const Award& Engine::allocate(Id ticket, Id judge, std::span<const Bid> bids, in
 }
 void Engine::notify(Id ticket, Id recipient, Tick at) {
     const auto& a = award(ticket);
-    auto it = std::lower_bound(a.ranking.begin(),a.ranking.end(),recipient,
+    bool eligible = false;
+    if (a.assessment) {
+        const auto& c = a.assessment->terms;
+        eligible = recipient && (recipient==c.a.who || recipient==c.b.who || recipient==c.safe.who);
+    } else {
+        auto it = std::lower_bound(a.ranking.begin(),a.ranking.end(),recipient,
                                [](const Rank& r, Id id) { return r.bid.who < id; });
-    require(at >= now_ && it != a.ranking.end() && it->bid.who == recipient, "invalid receipt");
+        eligible = it != a.ranking.end() && it->bid.who == recipient;
+    }
+    require(at >= now_ && eligible, "invalid receipt");
     calendar_.push({at,Kind::reply,serial_++,recipient,{},ticket});
     journal_.push_back({6,ticket,recipient,at});
 }

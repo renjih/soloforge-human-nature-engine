@@ -16,7 +16,7 @@ template<class T> T number(std::istream& in) {
 }
 }
 void Engine::save(std::ostream& out) const {
-    out << "HNE1\n";
+    out << "HNE2\n";
     for (const auto& row : journal_) {
         for (std::size_t i = 0; i < row.size(); ++i) {
             if (i) out.put(' ');
@@ -31,7 +31,8 @@ void Engine::save(std::ostream& out) const {
 Engine Engine::load(std::istream& in) {
     Engine result;
     std::string line;
-    if (!std::getline(in,line) || line != "HNE1") invalid();
+    if (!std::getline(in,line) || (line != "HNE1" && line != "HNE2")) invalid();
+    const bool legacy = line == "HNE1";
     while (std::getline(in,line)) {
         if (line == "END") {
             if (in.peek() != std::char_traits<char>::eof() || in.bad()) invalid();
@@ -43,10 +44,12 @@ Engine Engine::load(std::istream& in) {
         auto integer = [&] { return number<int>(row); };
         auto key = [&] {
             Id ep = id(), who = id(), topic = id();
-            if (topic > unsigned(Topic::reward)) invalid();
+            if (topic > unsigned(legacy ? Topic::reward : Topic::reward_rate)) invalid();
             return Key{ep,who,Topic(topic)};
         };
-        switch (id()) {
+        auto op=id();
+        if (legacy && op>6) invalid();
+        switch (op) {
         case 1: {
             auto who = id();
             result.add(who,{integer(),integer(),integer(),integer(),integer()});
@@ -55,7 +58,7 @@ Engine Engine::load(std::istream& in) {
         case 2: {
             auto k = key();
             auto flag = id();
-            if (flag > 1) invalid();
+            if (flag > 1 || k.topic==Topic::reward_rate) invalid();
             result.publish({k,flag == 1,id(),id(),id()});
             break;
         }
@@ -78,6 +81,18 @@ Engine Engine::load(std::istream& in) {
         case 6: {
             Id ticket = id(), to = id(), at = id();
             result.notify(ticket,to,at);
+            break;
+        }
+        case 7: {
+            Key k{id(),id(),Topic::reward_rate};
+            result.publish({k,true,id(),id(),id(),{id(),id()}});
+            break;
+        }
+        case 8: {
+            Id ticket=id(), judge=id();
+            Contract c{id(),id(),{id(),integer()},{id(),integer()},integer(),
+                       {id(),integer()},{id(),id()}};
+            result.allocate_contract(ticket,judge,c);
             break;
         }
         default: invalid();

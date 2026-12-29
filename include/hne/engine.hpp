@@ -1,4 +1,5 @@
 #pragma once
+#include <array>
 #include <compare>
 #include <functional>
 #include <cstdint>
@@ -15,7 +16,12 @@ using Id = std::uint32_t; // 0 is reserved for "no winner" / "no counterpart"
 using Tick = std::uint32_t;
 using Score = std::int64_t;
 
-enum class Topic : unsigned { kept, free_choice, timely_notice, present, observed, reward };
+struct Rate {
+    Id num=0, den=1; // 0 <= num <= den <= 1000
+    bool operator==(const Rate&) const = default;
+};
+
+enum class Topic : unsigned { kept, free_choice, timely_notice, present, observed, reward, reward_rate };
 struct Key {
     Id episode, subject;
     Topic topic;
@@ -27,6 +33,7 @@ struct Evidence {
     Id revision;           // increasing within the same key
     Tick until = 0;        // exclusive, 0 = permanent
     Id source = 0;         // 0 = host record
+    Rate rate{};           // only for reward_rate. Subject identifies the issuer.
     bool operator==(const Evidence&) const = default;
 };
 struct Profile {
@@ -68,11 +75,33 @@ struct Rank {
     Score total() const { return bid.merit + trust; }
     bool operator==(const Rank&) const = default;
 };
+// Two old orders. Exactly one was voluntary, with exchangeable identities.
+// Public terms only. The judge reads the historical reward rate from its inbox.
+struct Contract {
+    Id episode, issuer;
+    Bid a,b;              // merit is unconditional utility
+    int value;            // extra utility if the new order succeeds
+    Bid safe{0,0};        // optional guaranteed alternative
+    Rate prior{1,2};      // independent probability of unrewarded fulfillment
+    bool operator==(const Contract&) const = default;
+};
+struct Assessment {
+    Contract terms;
+    std::optional<Rate> rate; // unknown is distinct from a zero incentive
+    Id winner;
+    Score mass;               // common denominator of the following numerators
+    std::array<Score,2> fulfills;
+    std::array<Score,2> utility;
+    Score best, proof_gain;   // expected value now and extra value of full proof
+    bool buy_proof(Rate on_time, int fee) const;
+    bool operator==(const Assessment&) const = default;
+};
 struct Award {
     Id id, judge, winner;
     Tick at;
     Score threshold;
     std::vector<Rank> ranking;
+    std::optional<Assessment> assessment{}; // contract awards use this in place of ranking
     bool operator==(const Award&) const = default;
 };
 struct History {
@@ -94,6 +123,7 @@ public:
     Score trust(Id subject) const;
     History history(Id judge) const;
     std::optional<bool> receipt(Id award) const;
+    Assessment assess(const Contract&) const;
     Decision choose(Situation, std::span<const Option>) const;
 private:
     friend class Engine;
@@ -117,6 +147,7 @@ public:
     void relay(Key, Id from, Id recipient, Tick at); // only what from has seen
     void advance(Tick); // inclusive, including messages scheduled for now
     const Award& allocate(Id ticket, Id judge, std::span<const Bid>, int threshold = 0);
+    const Award& allocate_contract(Id ticket, Id judge, const Contract&);
     const Award& award(Id ticket) const;
     void notify(Id ticket, Id recipient, Tick at); // addressed yes/no only
     // Text command journal includes pending work. For trusted local saves.
